@@ -5,6 +5,7 @@ Kullanım:
   python3 .instagram/publish.py post      # sıradaki postu paylaşır
   python3 .instagram/publish.py story     # bugünün story'sini paylaşır
   python3 .instagram/publish.py status    # sırayı ve görsel adreslerini kontrol eder (paylaşmaz)
+  python3 publish.py ozel <dosya.jpg> story   # özel gün görselini paylaşır
   ... --dry                               # paylaşmadan ne yapılacağını gösterir
   ... --force                             # skip_dates'e rağmen paylaşır
 
@@ -106,6 +107,11 @@ def main():
         n = PLAN["posts"].index(p) + 1
         print(f"Post {n}/{len(PLAN['posts'])} ({p['image']}): {first_line(p['caption'])}")
         print(publish(base + p["image"], p["caption"], dry=dry))
+    elif what == "ozel":
+        # Özel gün paylaşımı: python3 publish.py ozel <dosya.jpg> story|post ["açıklama"]
+        img, kind = sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else "story")
+        print(f"Özel {kind}: {img}")
+        print(publish(base + img, sys.argv[4] if len(sys.argv) > 4 else None, story=(kind == "story"), dry=dry))
     elif what == "story":
         s, idx = today_story()
         if not s:
@@ -113,8 +119,8 @@ def main():
             return 0
         recent = curl("GET", f"{API}/{IG}/stories?fields=timestamp").get("data", [])
         now = dt.datetime.now(dt.timezone.utc)
-        if any(now - dt.datetime.strptime(r["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < dt.timedelta(minutes=90) for r in recent):
-            print("Son 90 dakikada zaten bir story paylaşılmış; tekrar paylaşılmadı.")
+        if any(now - dt.datetime.strptime(r["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < dt.timedelta(minutes=20) for r in recent):
+            print("Son 20 dakikada zaten bir story paylaşılmış; tekrar paylaşılmadı.")
             return 0
         print(f"Story {idx + 1}/{len(PLAN['stories'])} ({s['image']})")
         print(publish(base + s["image"], story=True, dry=dry))
