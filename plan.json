@@ -228,5 +228,102 @@
    "id": "16",
    "reason": "14 Kasım tarihi geçti; 18.11.2026 paylaşıldı, elle silinecek"
   }
- ]
+ ],
+ "kampanya": {
+  "start": "2026-12-01",
+  "stories": [
+   {
+    "id": "k01",
+    "image": "k-story-01.jpg"
+   },
+   {
+    "id": "k02",
+    "image": "k-story-02.jpg"
+   },
+   {
+    "id": "k03",
+    "image": "k-story-03.jpg"
+   },
+   {
+    "id": "k04",
+    "image": "k-story-04.jpg"
+   },
+   {
+    "id": "k05",
+    "image": "k-story-05.jpg"
+   },
+   {
+    "id": "k06",
+    "image": "k-story-06.jpg"
+   },
+   {
+    "id": "k07",
+    "image": "k-story-07.jpg"
+   },
+   {
+    "id": "k08",
+    "image": "k-story-08.jpg"
+   },
+   {
+    "id": "k09",
+    "image": "k-story-09.jpg"
+   },
+   {
+    "id": "k10",
+    "image": "k-story-10.jpg"
+   }
+  ],
+  "posts": [
+   {
+    "id": "k01",
+    "image": "k-post-01.jpg",
+    "caption": "Samsun'un doktor rehberine katılın 🩺\n\n📍 Sadece Samsun: hastanız yakınınızda\n🆓 Ücretsiz profil, başvuru 2 dakika\n📅 7/24 online randevu, siz yokken de\n🖥️ Doktor paneli: muayenehanenizi tek ekrandan yönetin\n\nBaşvuru: samsundoktorum.com/doktorlar-icin\n#samsun #samsundoktorum #doktor #hekim #muayenehane #onlinerandevu"
+   },
+   {
+    "id": "k02",
+    "image": "k-post-02.jpg",
+    "caption": "Hastanız Google'da \"Atakum kardiyoloji\" gibi aramalarla doktor arıyor. 🔍\nSamsun Doktorum'daki profiliniz arama motorlarına uygun hazırlanır; uzmanlığınız, ilçeniz, hizmetleriniz ve hasta yorumlarınızla görünür.\n\nÜcretsiz profilinizi oluşturun: samsundoktorum.com/doktorlar-icin\n#samsun #doktor #dijitalpazarlama #hekim #samsundoktorum"
+   },
+   {
+    "id": "k03",
+    "image": "k-post-03.jpg",
+    "caption": "Hastanız uzakta mı? Görüntülü görüşün. 🎥\nOnline randevu alan hastaya görüşme bağlantısı otomatik gönderilir; siz sadece saatinde bağlanırsınız.\n\nsamsundoktorum.com/doktorlar-icin\n#onlinegörüşme #teletıp #samsun #doktor #psikolog #diyetisyen"
+   },
+   {
+    "id": "k04",
+    "image": "k-post-04.jpg",
+    "caption": "Yorumları sadece gerçek hastalar yazar. ✅\nYorum yazabilmek için sitemizden randevu alıp muayene olmak gerekir. Her yorum yayınlanmadan önce kontrol edilir; adlar baş harfleriyle gösterilir.\n\nGüvenilir bir profil için: samsundoktorum.com/doktorlar-icin\n#hastayorumları #güven #samsun #doktor #samsundoktorum"
+   },
+   {
+    "id": "k05",
+    "image": "k-post-05.jpg",
+    "caption": "Hastalarınızın doğum gününü unutmayın. 🎂\nİsterseniz, mesaj izni veren hastalarınıza doğum günlerinde otomatik kutlama mesajı gider. Küçük bir jest, büyük bir bağ.\n\nsamsundoktorum.com/doktorlar-icin\n#hastabağlılığı #samsun #doktor #diştabibi #klinik"
+   },
+   {
+    "id": "k06",
+    "image": "k-post-06.jpg",
+    "caption": "Kontrol zamanı gelen hastanız unutmasın. 🔔\nHasta kartına \"6 ay sonra kontrol\" ekleyin; zamanı gelince hastaya e-posta ile (izin verdiyse SMS ile) otomatik hatırlatma gider.\n\nsamsundoktorum.com/doktorlar-icin\n#kontrol #hastatakibi #samsun #dişhekimi #doktor"
+   },
+   {
+    "id": "k07",
+    "image": "k-post-07.jpg",
+    "caption": "Hastanın tüm geçmişi tek sayfada. 🗂️\nRandevular, görüşme notları, reçete ve raporlar, onam formları ve ödemeler… Aramadan, kaybolmadan.\n\nsamsundoktorum.com/doktorlar-icin\n#hastakartı #muayenehaneprogramı #klinikyönetimi #samsun #doktor"
+   },
+   {
+    "id": "k08",
+    "image": "k-post-08.jpg",
+    "caption": "Paneliniz cebinizde, uygulama gibi. 📱\nTelefonunuzda \"Ana ekrana ekle\" deyin; randevularınızı, takviminizi ve hasta kartlarını tek dokunuşla açın.\n\nsamsundoktorum.com/doktorlar-icin\n#mobil #doktorpaneli #samsun #hekim #samsundoktorum"
+   },
+   {
+    "id": "k09",
+    "image": "k-post-09.jpg",
+    "caption": "Aklınızdaki sorular 👇\n❓ Profil oluşturmak ücretli mi? → Hayır, ücretsiz profil oluşturabilirsiniz.\n❓ Başvuru ne kadar sürer? → Yaklaşık 2 dakika; onaydan sonra profiliniz yayında.\n❓ Hangi belge gerekiyor? → Diploma veya uzmanlık belgesi. Sitede yayınlanmaz.\n\nBaşka sorunuz varsa DM'den yazın.\n#sss #samsun #doktor #hekim #samsundoktorum"
+   },
+   {
+    "id": "k10",
+    "image": "k-post-10.jpg",
+    "caption": "Hangi ilçede olursanız hastanız sizi bulsun. 📍\nAtakum'dan Bafra'ya, Çarşamba'dan Vezirköprü'ye Samsun'un 17 ilçesi tek platformda.\n\nÜcretsiz başvurun: samsundoktorum.com/doktorlar-icin\n#samsun #atakum #ilkadım #canik #bafra #çarşamba #doktor"
+   }
+  ]
+ }
 }

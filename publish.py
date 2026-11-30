@@ -6,6 +6,7 @@ Kullanım:
   python3 .instagram/publish.py story     # bugünün story'sini paylaşır
   python3 .instagram/publish.py status    # sırayı ve görsel adreslerini kontrol eder (paylaşmaz)
   python3 publish.py ozel <dosya.jpg> story   # özel gün görselini paylaşır
+  python3 publish.py kstory | kpost           # doktor kampanyası (her gün ~18:00 story, ~20:00 post)
   ... --dry                               # paylaşmadan ne yapılacağını gösterir
   ... --force                             # skip_dates'e rağmen paylaşır
 
@@ -112,6 +113,33 @@ def main():
         img, kind = sys.argv[2], (sys.argv[3] if len(sys.argv) > 3 else "story")
         print(f"Özel {kind}: {img}")
         print(publish(base + img, sys.argv[4] if len(sys.argv) > 4 else None, story=(kind == "story"), dry=dry))
+    elif what in ("kstory", "kpost"):
+        # Doktorlara yönelik kampanya: start tarihinden itibaren her gün 1 story (~18:00) ve 1 post (~20:00)
+        k = PLAN.get("kampanya")
+        idx = (dt.datetime.now(TZ).date() - dt.date.fromisoformat(k["start"])).days if k else -1
+        items = k[("stories" if what == "kstory" else "posts")] if k else []
+        if idx >= len(items):
+            print("KAMPANYA BİTTİ: kampanyadaki tüm görseller paylaşıldı.")
+            return 0
+        if idx < 0:
+            print(f"Kampanya henüz başlamadı (başlangıç: {k['start'] if k else '-'}).")
+            return 0
+        it = items[idx]
+        if what == "kpost":
+            media = curl("GET", f"{API}/{IG}/media?fields=caption&limit=50").get("data", [])
+            if first_line(it["caption"]) in {first_line(m.get("caption")) for m in media}:
+                print("Bu kampanya postu zaten paylaşılmış; tekrar paylaşılmadı.")
+                return 0
+            print(f"Kampanya postu {idx + 1}/{len(items)} ({it['image']}): {first_line(it['caption'])}")
+            print(publish(base + it["image"], it["caption"], dry=dry))
+        else:
+            recent = curl("GET", f"{API}/{IG}/stories?fields=timestamp").get("data", [])
+            now = dt.datetime.now(dt.timezone.utc)
+            if any(now - dt.datetime.strptime(r["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < dt.timedelta(minutes=20) for r in recent):
+                print("Son 20 dakikada zaten bir story paylaşılmış; tekrar paylaşılmadı.")
+                return 0
+            print(f"Kampanya story'si {idx + 1}/{len(items)} ({it['image']})")
+            print(publish(base + it["image"], story=True, dry=dry))
     elif what == "story":
         s, idx = today_story()
         if not s:
