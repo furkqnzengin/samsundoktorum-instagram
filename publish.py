@@ -6,6 +6,7 @@ Kullanım:
   python3 .instagram/publish.py story     # bugünün story'sini paylaşır
   python3 .instagram/publish.py status    # sırayı ve görsel adreslerini kontrol eder (paylaşmaz)
   python3 publish.py ozel <dosya.jpg> story   # özel gün görselini paylaşır
+  2. dönem (plan.json "seri2", 15.12.2026–14.02.2027): post ve story tarihe göre seçilir; .mp4 olanlar Reels olarak paylaşılır.
   python3 publish.py kstory | kpost           # doktor kampanyası (her gün ~18:00 story, ~20:00 post)
   ... --dry                               # paylaşmadan ne yapılacağını gösterir
   ... --force                             # skip_dates'e rağmen paylaşır
@@ -44,9 +45,22 @@ def curl(method, url, data=None):
 
 
 def head_ok(url):
-    out = subprocess.run(["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code} %{content_type}", "--max-time", "30", url],
+    out = subprocess.run(["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code} %{content_type}", "--max-time", "60", url],
                          capture_output=True, text=True).stdout
-    return out.startswith("200") and "image/jpeg" in out, out
+    return out.startswith("200") and ("image/jpeg" in out or url.endswith(".mp4")), out
+
+
+def seri2_item(kind):
+    """2. dönem (tarihe bağlı) plan: bugünün post/story'si, yoksa None."""
+    k = PLAN.get("seri2")
+    if not k:
+        return None, False
+    today = dt.datetime.now(TZ).date().isoformat()
+    active = k["start"] <= today <= k["end"]
+    for it in k[kind]:
+        if it["date"] == today:
+            return it, active
+    return None, active
 
 
 def first_line(s):
@@ -71,16 +85,19 @@ def today_story():
 def publish(image_url, caption=None, story=False, dry=False):
     ok, info = head_ok(image_url)
     if not ok:
-        raise RuntimeError(f"Görsel açılamıyor ({info}): {image_url} — samsundoktorum-instagram deposunda var mı?")
+        raise RuntimeError(f"Dosya açılamıyor ({info}): {image_url} — samsundoktorum-instagram deposunda var mı?")
     if dry:
         return "(deneme — paylaşılmadı)"
-    data = {"image_url": image_url}
-    if story:
+    reel = image_url.endswith(".mp4")
+    data = {"video_url": image_url, "media_type": "REELS", "share_to_feed": "true", "caption": caption} if reel else {"image_url": image_url}
+    if reel:
+        pass
+    elif story:
         data["media_type"] = "STORIES"
     else:
         data["caption"] = caption
     cid = curl("POST", f"{API}/{IG}/media", data)["id"]
-    for _ in range(30):  # görsel işlenene kadar bekle (en fazla ~2,5 dk)
+    for _ in range(90 if reel else 30):  # işlenene kadar bekle (görsel ~2,5 dk, reels ~7,5 dk)
         st = curl("GET", f"{API}/{cid}?fields=status_code,status").get("status_code")
         if st == "FINISHED":
             break
@@ -100,10 +117,34 @@ def main():
     if what in ("post", "story") and not dry and "--force" not in sys.argv and today in PLAN.get("skip_dates", {}).get(what, []):
         print(f"Bugünün {what} paylaşımı daha önce elle/erken yapıldı; bugün otomatik paylaşım yok.")
         return 0
-    if what == "post":
+    if what == "post" and PLAN.get("seri2") and seri2_item("posts")[1]:
+        it, _ = seri2_item("posts")
+        if not it:
+            print("Bugün için planda post yok.")
+            return 0
+        media = curl("GET", f"{API}/{IG}/media?fields=caption&limit=50").get("data", [])
+        if first_line(it["caption"]) in {first_line(m.get("caption")) for m in media}:
+            print("Bugünün postu zaten paylaşılmış; tekrar paylaşılmadı.")
+            return 0
+        f = it.get("video") or it["image"]
+        print(f"{'Reels' if it.get('video') else 'Post'} {it['date']} ({f}): {first_line(it['caption'])}")
+        print(publish(base + f, it["caption"], dry=dry))
+    elif what == "story" and PLAN.get("seri2") and seri2_item("stories")[1]:
+        it, _ = seri2_item("stories")
+        if not it:
+            print("Bugün için planda story yok.")
+            return 0
+        recent = curl("GET", f"{API}/{IG}/stories?fields=timestamp").get("data", [])
+        now = dt.datetime.now(dt.timezone.utc)
+        if any(now - dt.datetime.strptime(r["timestamp"], "%Y-%m-%dT%H:%M:%S%z") < dt.timedelta(minutes=20) for r in recent):
+            print("Son 20 dakikada zaten bir story paylaşılmış; tekrar paylaşılmadı.")
+            return 0
+        print(f"Story {it['date']} ({it['image']})")
+        print(publish(base + it["image"], story=True, dry=dry))
+    elif what == "post":
         p, _ = next_post()
         if not p:
-            print("BİTTİ: Plandaki 27 postun hepsi paylaşılmış. Yeni post eklenmeli.")
+            print("BİTTİ: Plandaki tüm postlar paylaşılmış (2. dönem 14 Şubat 2027'de bitti). Yeni içerik eklenmeli.")
             return 0
         n = PLAN["posts"].index(p) + 1
         print(f"Post {n}/{len(PLAN['posts'])} ({p['image']}): {first_line(p['caption'])}")
@@ -159,7 +200,10 @@ def main():
         s, idx = today_story()
         print("Sıradaki post:", p["image"] + " · " + first_line(p["caption"]) if p else "yok")
         print("Bugünün story'si:", s["image"] if s else f"yok (gün {idx + 1})")
-        bad = [x["image"] for x in PLAN["posts"] + PLAN["stories"] if not head_ok(base + x["image"])[0]]
+        k = PLAN.get("seri2", {})
+        print("2. dönem:", k.get("start"), "→", k.get("end"), "· bugünün postu:", (seri2_item("posts")[0] or {}).get("date", "yok"))
+        files = [x.get("video") or x["image"] for x in k.get("posts", []) + k.get("stories", [])]
+        bad = [f for f in files if not head_ok(base + f)[0]]
         print("Açılamayan görseller:", ", ".join(bad) if bad else "yok, hepsi erişilebilir")
     return 0
 
